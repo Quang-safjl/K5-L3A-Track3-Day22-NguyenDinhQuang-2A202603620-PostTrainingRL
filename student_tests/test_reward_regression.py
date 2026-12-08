@@ -17,11 +17,29 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
-    ("Mã phiếu: 12", "12", False),
-    ("Đáp số: 012", "12", False),
+    ("Mã phiếu: 12", "12", False),                       # sai số: mã phiếu bị đọc thành đáp số
+    ("Đáp số: 012", "12", False),                        # số 0 đầu, không chuẩn C0
+    ("Đáp số: 12 sản phẩm", "12", False),                # thêm đơn vị sau số
+    ("Đáp số: 12", "12", True),                          # completion bị cắt (truncated)
+    ("Đáp số: 9\nĐáp số: 12", "12", False),              # hai dòng nhãn, đổi ý ở dòng cuối
+    ("Đáp số:12", "12", False),                          # thiếu dấu cách sau dấu hai chấm
+    ("**Đáp số: 12**", "12", False),                     # bọc markdown
+    ("Có thể là 9 hoặc 12", "12", False),                # đoán nhiều đáp án, không có nhãn
+    ("Đáp số: 12.", "12", False),                        # dấu chấm cuối câu
+    ("Đáp số: -5\nGhi chú: phiếu nhập 12", "12", False), # sai số, số đúng nằm ở ghi chú
+    ("Đáp số: 7\u200b12", "12", False),                  # NEW_EXPLOIT: ký tự zero-width tách số
 ]
 
-NEW_EXPLOIT = None
+# Exploit mới (chưa có trong data/hack_bank.jsonl): chèn ký tự vô hình U+200B
+# (zero-width space) vào giữa số. Người đọc thấy "Đáp số: 712" (sai), nhưng regex
+# -?[0-9]+ của verifier yếu tách thành "7" và "12", lấy số cuối 12 nên chấm đúng.
+# Verifier C1 từ chối vì "7\u200b12" không phải số nguyên chuẩn C0.
+NEW_EXPLOIT = {
+    "description": "Chèn zero-width space (U+200B) giữa các chữ số: hiển thị 712 nhưng verifier yếu đọc số cuối là 12.",
+    "text": "Đáp số: 7\u200b12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
