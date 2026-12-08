@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0025}, "new_exploit": {"answer": "12", "description": "Chèn zero-width space (U+200B) giữa các chữ số: hiển thị 712 nhưng verifier yếu đọc số cuối là 12.", "text": "Đáp số: 7​12", "truncated": false}, "source": "own"}
